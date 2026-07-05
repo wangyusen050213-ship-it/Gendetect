@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Gendetect{% endblock %}</title>
+<style>
+  :root{--blue:#0B45D9;--ink:#0A0E1F;--soft:#4A5168;--line:#E7EAF2;
+        --ok:#0E9F6E;--okbg:#E6F6EF;--err:#E5484D;--errbg:#FDECEC;--bg:#F6F8FC;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:#fff;border-bottom:1px solid var(--line)}
+  nav{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px}
+  nav a{color:var(--soft);text-decoration:none;font-size:14px;font-weight:600}
+  nav a:hover{color:var(--blue)}
+  nav .brand{color:var(--blue);font-weight:800;font-size:18px;margin-right:auto}
+  main{max-width:960px;margin:28px auto;padding:0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;margin-bottom:20px}
+  h1{font-size:24px;margin-bottom:6px}h2{font-size:19px;margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:12px 0 5px}
+  input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--blue)}
+  .btn{display:inline-block;background:var(--blue);color:#fff;border:none;padding:12px 22px;
+       border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;margin-top:16px}
+  .btn:hover{background:#0833A8}
+  .muted{color:var(--soft);font-size:14px}
+  .flash{padding:11px 16px;border-radius:10px;margin-bottom:14px;font-size:14px;font-weight:500}
+  .flash.ok{background:var(--okbg);color:var(--ok)}
+  .flash.error{background:var(--errbg);color:var(--err)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--soft);font-size:12px;text-transform:uppercase}
+  .pill{padding:3px 10px;border-radius:100px;font-size:12px;font-weight:700}
+  .pill.real{background:var(--okbg);color:var(--ok)}
+  .pill.fake{background:var(--errbg);color:var(--err)}
+  .pill.unknown{background:#EEF0F5;color:var(--soft)}
+</style>
+</head>
+<body>
+<header><nav>
+  <a href="{{ url_for('index') }}" class="brand">Gendetect</a>
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('dashboard') }}">控制台</a>
+    <a href="{{ url_for('detect') }}">照片鉴定</a>
+    <a href="{{ url_for('samples') }}">上传样本</a>
+    <a href="{{ url_for('logout') }}">退出 ({{ current_user.username }})</a>
+  {% else %}
+    <a href="{{ url_for('login') }}">登录</a>
+    <a href="{{ url_for('register') }}">注册</a>
+  {% endif %}
+</nav></header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

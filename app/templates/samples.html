@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}上传样本 · Gendetect{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:0 auto">
+  <h1>上传样本到样本库</h1>
+  <p class="muted">你和其他用户上传并标注的样本越多，将来训练出的模型就越准。</p>
+  <form method="post" enctype="multipart/form-data">
+    <label>物品类别</label>
+    <select name="item_type">
+      <option value="banknote">钞票 banknote</option>
+      <option value="sneaker">球鞋 sneaker</option>
+      <option value="handbag">手袋 handbag</option>
+      <option value="watch">手表 watch</option>
+      <option value="other">其他 other</option>
+    </select>
+    <label>这件是真是假？（人工标注，用于训练）</label>
+    <select name="label">
+      <option value="real">真品 real</option>
+      <option value="fake">假货 fake</option>
+      <option value="unknown">不确定 unknown</option>
+    </select>
+    <label>图片（可选，最大 8MB）</label>
+    <input name="image" type="file" accept="image/*">
+    <label>备注（可选）</label>
+    <textarea name="note" rows="3" placeholder="购买渠道、可疑之处等"></textarea>
+    <button class="btn" type="submit">保存到样本库</button>
+  </form>
+</div>
+{% endblock %}

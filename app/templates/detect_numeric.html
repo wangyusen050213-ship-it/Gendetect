@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}数字特征鉴定 · Gendetect{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>数字特征鉴定（钞票演示）</h1>
+  <p class="muted">
+    输入一张钞票经小波变换后的 4 个特征值，模型判断真/假。
+    这是「表格数据」版机器学习演示。（<a href="{{ url_for('detect') }}">← 回到照片鉴定</a>）
+  </p>
+
+  {% if not model_ready %}
+    <div class="flash error">模型还没训练。请先在终端运行：
+      <code>python ml/make_sample_data.py &amp;&amp; python ml/train.py</code></div>
+  {% endif %}
+
+  <form method="post">
+    <label>variance（方差）</label>
+    <input name="variance" type="number" step="any" required value="2.1">
+    <label>skewness（偏度）</label>
+    <input name="skewness" type="number" step="any" required value="4.3">
+    <label>curtosis（峰度）</label>
+    <input name="curtosis" type="number" step="any" required value="0.9">
+    <label>entropy（熵）</label>
+    <input name="entropy" type="number" step="any" required value="-1.2">
+    <button class="btn" type="submit">开始鉴定</button>
+  </form>
+
+  {% if result %}
+    {% if result.error %}
+      <div class="flash error" style="margin-top:18px">{{ result.error }}</div>
+    {% else %}
+      <div class="card" style="margin-top:18px;text-align:center">
+        <h2>鉴定结果</h2>
+        <p style="font-size:34px;margin:8px 0">
+          <span class="pill {{ result.label }}" style="font-size:24px;padding:8px 22px">
+            {{ '真品 REAL' if result.label == 'real' else '疑似假货 FAKE' }}
+          </span>
+        </p>
+        <p class="muted">置信度：{{ (result.confidence * 100)|round(1) }}%</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

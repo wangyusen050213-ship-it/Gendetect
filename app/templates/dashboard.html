@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}控制台 · Gendetect{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>你好，{{ current_user.username }} 👋</h1>
+  <p class="muted">
+    模型状态：
+    {% if model_ready %}<span class="pill real">已就绪</span>{% else %}
+      <span class="pill fake">未训练</span>——请在终端运行
+      <code>python ml/make_sample_data.py &amp;&amp; python ml/train.py</code>
+    {% endif %}
+  </p>
+  <a href="{{ url_for('detect') }}" class="btn">去做真伪鉴定</a>
+  <a href="{{ url_for('samples') }}" class="btn" style="background:#4A5168">上传新样本</a>
+</div>
+
+<div class="card">
+  <h2>我的样本库（{{ samples|length }} 条）</h2>
+  {% if samples %}
+  <table>
+    <tr><th>时间</th><th>类别</th><th>人工标注</th><th>模型预测</th><th>备注</th></tr>
+    {% for s in samples %}
+    <tr>
+      <td>{{ s.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ s.item_type }}</td>
+      <td><span class="pill {{ s.label }}">{{ s.label }}</span></td>
+      <td>{% if s.predicted %}<span class="pill {{ s.predicted }}">{{ s.predicted }}</span>{% else %}—{% endif %}</td>
+      <td class="muted">{{ s.note or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">还没有样本。上传一些真/假物品图片，攒够了就能训练自己的模型。</p>
+  {% endif %}
+</div>
+{% endblock %}

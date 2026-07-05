@@ -1,0 +1,15 @@
+# 数据库文件（运行后自动生成，不进版本库）
+instance/*.db
+# 用户上传的图片
+uploads/*
+!uploads/.gitkeep
+# 训练出来的模型
+ml/model.pkl
+ml/image_model.pkl
+# 演示/训练用图片（体积大，不进版本库；用脚本重新生成或从 Kaggle 下载）
+data/images/
+# Python 缓存
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}照片鉴定 · Gendetect{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>📷 拍照鉴真</h1>
+  <p class="muted">
+    上传一张物品照片，模型自动判断真 / 假。结果会自动存进你的样本库。<br>
+    （<a href="{{ url_for('detect_numeric') }}">改用数字特征鉴定 →</a>）
+  </p>
+
+  {% if not model_ready %}
+    <div class="flash error">照片模型还没训练。请先在终端运行：
+      <code>python ml/make_sample_images.py &amp;&amp; python ml/train_images.py</code></div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    <label>物品类别</label>
+    <select name="item_type">
+      <option value="banknote">钞票 banknote</option>
+      <option value="sneaker">球鞋 sneaker</option>
+      <option value="handbag">手袋 handbag</option>
+      <option value="watch">手表 watch</option>
+      <option value="other">其他 other</option>
+    </select>
+    <label>选择照片</label>
+    <input name="image" type="file" accept="image/*" required
+           onchange="document.getElementById('pv').src=window.URL.createObjectURL(this.files[0]);document.getElementById('pvw').style.display='block'">
+    <div id="pvw" style="display:none;margin-top:12px">
+      <img id="pv" alt="预览" style="max-width:220px;border-radius:12px;border:1px solid var(--line)">
+    </div>
+    <button class="btn" type="submit">开始鉴定</button>
+  </form>
+
+  {% if result %}
+    {% if result.error %}
+      <div class="flash error" style="margin-top:18px">{{ result.error }}</div>
+    {% else %}
+      <div class="card" style="margin-top:18px;text-align:center">
+        <h2>鉴定结果</h2>
+        {% if image_url %}
+          <img src="{{ image_url }}" alt="你上传的图"
+               style="max-width:200px;border-radius:12px;margin:8px 0;border:1px solid var(--line)">
+        {% endif %}
+        <p style="font-size:20px;margin:8px 0">
+          <span class="pill {{ result.label }}" style="font-size:22px;padding:8px 22px">
+            {{ '真品 REAL' if result.label == 'real' else '疑似假货 FAKE' }}
+          </span>
+        </p>
+        <p class="muted">置信度：{{ (result.confidence * 100)|round(1) }}%</p>
+        <p class="muted" style="font-size:12px">
+          提示：这是轻量演示模型，仅供学习。换上真实数据集训练后会准得多。
+        </p>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
